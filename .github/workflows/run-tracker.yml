@@ -1,0 +1,41 @@
+name: Run Daily Usage Tracker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tracker.py"
+      - "sample_data.csv"
+      - ".github/workflows/run-tracker.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install matplotlib
+        run: pip install matplotlib
+
+      - name: Run tracker script
+        run: python tracker.py
+
+      - name: Commit updated chart
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add usage_chart.png
+          if ! git diff --staged --quiet; then
+            git commit -m "Update usage_chart.png"
+            git push
+          fi
